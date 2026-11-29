@@ -9433,7 +9433,7 @@ class PadView(context: Context) : View(context) {
         undoBarR.set(undoBarL.right + g, top, undoBarL.right + g + uw, bot)
         sampleBar.set(undoBarR.right + g, top, width - dp(6f), bot)
         sampleBars.set(sampleBar.right - sampleBar.width() * 0.3f, top, sampleBar.right, bot)
-        val canU = Engine.undoCount > 0; val canR = Engine.redoCount > 0
+        val canU = Engine.instUndoCount() > 0; val canR = Engine.instRedoCount() > 0
         for ((r, on) in listOf(undoBarL to canU, undoBarR to canR)) {
             fillPaint.shader = null
             fillPaint.color = if (on) Color.rgb(44, 44, 56) else Color.rgb(24, 24, 30)
@@ -9474,7 +9474,7 @@ class PadView(context: Context) : View(context) {
             return true
         }
         if (e.actionMasked == MotionEvent.ACTION_DOWN && (undoBarL.contains(x, y) || undoBarR.contains(x, y))) {
-            val l = if (undoBarL.contains(x, y)) Engine.undo() else Engine.redo()
+            val l = if (undoBarL.contains(x, y)) Engine.undoInst() else Engine.redoInst()
             performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             hint(if (l != null) (if (undoBarL.contains(x, y)) "↶ " else "↷ ") + l else "Nichts mehr da")
             return true

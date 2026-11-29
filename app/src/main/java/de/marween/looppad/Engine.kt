@@ -4770,6 +4770,31 @@ object Engine {
         return e.label
     }
 
+    /**
+     * ↶/↷ in den Instrument-Fenstern: nur Instrument-, Muster- und Einstellungs-Schritte – nie geladene oder
+     * aufgenommene Pads. Sonst nahm ↶ im Instrument z. B. „Laden Pad 3“ zurück, und das Instrument rückte
+     * sofort auf das frei gewordene Pad (sah aus, als hätte es die Datei verdrängt).
+     */
+    fun undoInst(): String? = undoWhere(true)
+    fun redoInst(): String? = undoWhere(false)
+    fun instUndoCount(): Int = synchronized(undoLock) { undoStack.count { it.pads.isEmpty() } }
+    fun instRedoCount(): Int = synchronized(undoLock) { redoStack.count { it.pads.isEmpty() } }
+
+    private fun undoWhere(undo: Boolean): String? {
+        val e = synchronized(undoLock) {
+            val st = if (undo) undoStack else redoStack
+            val i = st.indexOfLast { it.pads.isEmpty() }
+            if (i < 0) null else st.removeAt(i)
+        } ?: return null
+        val back = applyEntry(e)
+        synchronized(undoLock) {
+            (if (undo) redoStack else undoStack).add(back)
+            undoCount = undoStack.size
+            redoCount = redoStack.size
+        }
+        return e.label
+    }
+
     fun clearUndo() {
         synchronized(undoLock) {
             undoStack.clear()
